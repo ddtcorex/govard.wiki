@@ -1,3 +1,7 @@
+---
+title: Architecture
+---
+
 # Architecture
 
 This document describes the current system shape of Govard at a high level.
@@ -173,4 +177,4 @@ Desktop operations call the CLI command surface directly (e.g., `govard up`, `go
 
 ---
 
-**[← Desktop App](Desktop-App)** | **[Contributing →](Contributing)**
+[Desktop App](Desktop-App) | [Contributing](Contributing)

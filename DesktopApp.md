@@ -1,3 +1,7 @@
+---
+title: Desktop App
+---
+
 # Desktop App
 
 Govard Desktop is the Wails-based GUI that reuses the same core engine as the CLI.
@@ -137,4 +141,4 @@ For deeper architecture context, see [Architecture](Architecture).
 
 ---
 
-**[← SSL and Domains](SSL-and-Domains)** | **[Architecture →](Architecture)**
+[SSL and Domains](SSL-and-Domains) | [Architecture](Architecture)

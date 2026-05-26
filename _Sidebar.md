@@ -34,8 +34,3 @@
 ### ℹ️ More
 - [FAQ & Troubleshooting](FAQ)
 - [Changelog](Changelog)
-
----
-
-[![Releases](https://img.shields.io/github/v/release/ddtcorex/govard)](https://github.com/ddtcorex/govard/releases)
-[![License](https://img.shields.io/github/license/ddtcorex/govard)](https://github.com/ddtcorex/govard/blob/master/LICENSE)
