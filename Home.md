@@ -1,29 +1,30 @@
----
-layout: home
+# Govard
 
-hero:
-  name: Govard
-  text: Go-based Versatile Runtime & Development
-  tagline: Professional-grade local development orchestrator engineered in Go — replaces legacy bash-based tools with a high-performance native binary that manages complex containerized environments with a focus on stability, speed, and a premium developer experience.
-  actions:
-    - theme: brand
-      text: Get Started
-      link: Installation
-    - theme: alt
-      text: View on GitHub
-      link: https://github.com/ddtcorex/govard
+**Go-based Versatile Runtime & Development**
 
-features:
-  - title: Docker SDK Orchestration
-    details: Direct Docker SDK integration for predictable lifecycle behavior — no shell-script glue, just native Go orchestration.
-  - title: Framework Auto-Detection
-    details: Automatically detects Magento 1/2, Laravel, Next.js, Drupal, Symfony, Shopware, CakePHP, WordPress, and more from your project files.
-  - title: Local HTTPS & DNS
-    details: Built-in Caddy proxy + dnsmasq + Root CA auto-trust for *.test domains — zero-config secure local development.
-  - title: Remote Management
-    details: Named remotes with scoped capabilities, SSH, sync, prod write blocking, and audit logs for safe remote operations.
-  - title: Database Tools
-    details: Dump, import, query, live monitoring (db top), and privacy filters (--no-pii, --no-noise) for complete DB workflows.
-  - title: CLI + Desktop Parity
-    details: Same core engine in both CLI and Wails Desktop app — live logs, quick actions, and shell launcher in a polished GUI.
+Professional-grade local development orchestrator engineered in Go — replaces legacy bash-based tools with a high-performance native binary that manages complex containerized environments.
+
+## Key Features
+
+- **Docker SDK Orchestration** — Direct Docker SDK integration for predictable lifecycle behavior
+- **Framework Auto-Detection** — Automatically detects Magento, Laravel, Next.js, Drupal, and more
+- **Local HTTPS & DNS** — Built-in Caddy proxy + dnsmasq + Root CA auto-trust for *.test domains
+- **Remote Management** — Named remotes with scoped capabilities, SSH, sync, and audit logs
+- **Database Tools** — Dump, import, query, live monitoring, and privacy filters
+- **CLI + Desktop Parity** — Same core engine in both CLI and Wails Desktop app
+
+## Getting Started
+
+- [Installation](Installation) — Install Govard on Linux or macOS
+- [Getting Started](Getting-Started) — Create your first project
+- [CLI Commands](CLI-Commands) — Full CLI reference
+
+## Resources
+
+- [Configuration](Configuration) — Project configuration guide
+- [Remotes and Sync](Remotes-and-Sync) — Remote environments and sync workflows
+- [Changelog](Changelog) — Release history
+
 ---
+
+[GitHub](https://github.com/ddtcorex/govard) · [Releases](https://github.com/ddtcorex/govard/releases) · [MIT License](https://github.com/ddtcorex/govard/blob/master/LICENSE)

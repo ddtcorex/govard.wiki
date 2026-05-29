@@ -1,6 +1,3 @@
----
-title: Desktop App
----
 
 # Desktop App
 

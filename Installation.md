@@ -2,9 +2,8 @@
 
 This page covers all methods to install Govard on Linux and macOS.
 
-::: warning IMPORTANT
-Do not mix install channels on the same machine (e.g., `.deb` + `make install` + `self-update` across different paths). Use **one channel only** to avoid conflicting binaries in `/usr/bin` and `/usr/local/bin`.
-:::
+> [WARNING] IMPORTANT
+> Do not mix install channels on the same machine (e.g., `.deb` + `make install` + `self-update` across different paths). Use **one channel only** to avoid conflicting binaries in `/usr/bin` and `/usr/local/bin`.
 
 ---
 

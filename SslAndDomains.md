@@ -1,6 +1,3 @@
----
-title: SSL and Domains
----
 
 # SSL and Domains
 
@@ -81,12 +78,11 @@ govard svc up --no-trust
 2. Installs into system trust store (Linux/macOS)
 3. Best-effort import into Chromium/Firefox NSS stores when `certutil` is available
 
-::: tip TIP
-On Linux, install `certutil` from the `libnss3-tools` package so Govard can import into browser NSS stores automatically:
-```bash
-sudo apt-get install libnss3-tools
-```
-:::
+> [TIP] TIP
+> On Linux, install `certutil` from the `libnss3-tools` package so Govard can import into browser NSS stores automatically:
+> ```bash
+> sudo apt-get install libnss3-tools
+> ```
 
 ---
 

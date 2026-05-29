@@ -1,6 +1,3 @@
----
-title: Remotes and Sync
----
 
 # Remotes and Sync
 
@@ -31,12 +28,11 @@ govard remote add staging --host staging.example.com --user deploy --path /var/w
 | `--known-hosts-file` | Custom known_hosts file |
 | `--protected` | Write-protect this remote |
 
-::: tip TIP
-To use the remote user's home directory, quote the path so the local shell does not expand it:
-```bash
-govard remote add staging --host staging.example.com --user deploy --path '~/public_html'
-```
-:::
+> [TIP] TIP
+> To use the remote user's home directory, quote the path so the local shell does not expand it:
+> ```bash
+> govard remote add staging --host staging.example.com --user deploy --path '~/public_html'
+> ```
 
 ### Validate Connectivity
 
@@ -125,9 +121,8 @@ Bare `--media` defaults to the `optimized` media mode.
 | `--no-noise` | Ephemeral data | `cron_schedule`, `session`, `cache_tag`, `report_event` | `cache`, `sessions`, `failed_jobs` | `redirection_404`, `wflogs` |
 | `--no-pii` | Sensitive data | `customer_entity`, `sales_order`, `quote`, `admin_user` | `users`, `password_resets` | `users`, `usermeta`, `comments` |
 
-::: info NOTE
-Database filters are optimized for Magento 2. For other frameworks, safe default patterns are used when available.
-:::
+> [NOTE] NOTE
+> Database filters are optimized for Magento 2. For other frameworks, safe default patterns are used when available.
 
 ---
 
@@ -159,17 +154,15 @@ Govard implements automated filtering for Magento media sync to optimize bandwid
 | **Optimized** | Default mode | `catalog/product/` (Magento), `*/cache/*` (WordPress) |
 | **All** | `--media all` | Truly all (includes everything, use with caution) |
 
-::: info NOTE
-All modes except **All** automatically exclude framework noise like `tmp/`, `cache/`, and `logs/`.
-:::
+> [NOTE] NOTE
+> All modes except **All** automatically exclude framework noise like `tmp/`, `cache/`, and `logs/`.
 
 To download everything, use `--media all`. To sync only CSS/JS/Fonts, use `--media minimal`.
 
 ### Protected Destinations
 
-::: warning WARNING
-`--delete` combined with `--db` surfaces policy warnings. Production remotes are write-protected by default and will block destructive writes.
-:::
+> [WARNING] WARNING
+> `--delete` combined with `--db` surfaces policy warnings. Production remotes are write-protected by default and will block destructive writes.
 
 ### Integration with `bootstrap`
 

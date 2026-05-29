@@ -1,6 +1,3 @@
----
-title: CLI Commands
----
 
 # CLI Commands
 
@@ -255,9 +252,8 @@ govard project delete demo
 govard project delete --yes demo
 ```
 
-::: warning CAUTION
-`govard project delete` removes persistent database volumes by default. Project source code is **never** deleted.
-:::
+> [WARNING] CAUTION
+> `govard project delete` removes persistent database volumes by default. Project source code is **never** deleted.
 
 **Deletion process:**
 1. Runs `pre-delete` lifecycle hooks
@@ -386,10 +382,9 @@ govard tunnel status
 govard tunnel stop
 ```
 
-::: important IMPORTANT
-The `cloudflared` binary must be installed separately.
-Install via the [official Cloudflare repository](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/install-run/install-threads/) or [GitHub releases](https://github.com/cloudflare/cloudflared/releases).
-:::
+> [IMPORTANT] IMPORTANT
+> The `cloudflared` binary must be installed separately.
+> Install via the [official Cloudflare repository](https://developers.cloudflare.com/cloudflare-one/connections/connect-networks/install-run/install-threads/) or [GitHub releases](https://github.com/cloudflare/cloudflared/releases).
 
 ---
 

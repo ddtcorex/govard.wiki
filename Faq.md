@@ -1,6 +1,3 @@
----
-title: FAQ & Troubleshooting
----
 
 # FAQ & Troubleshooting
 
