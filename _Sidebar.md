@@ -20,6 +20,7 @@
 
 ### 🔗 Workflows
 - [Remotes and Sync](Remotes-and-Sync)
+- [Global Services](Global-Services)
 - [SSL and Domains](SSL-and-Domains)
 - [Desktop App](Desktop-App)
 
