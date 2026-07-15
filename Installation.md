@@ -1,3 +1,4 @@
+
 # Installation
 
 This page covers all methods to install Govard on Linux and macOS.
