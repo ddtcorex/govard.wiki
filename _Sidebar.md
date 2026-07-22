@@ -28,6 +28,7 @@
 
 ### 🏗️ Developer
 - [Architecture](Architecture)
+- [Adding a Framework](Adding-a-framework)
 - [Contributing](Contributing)
 
 ---
