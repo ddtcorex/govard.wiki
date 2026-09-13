@@ -141,7 +141,7 @@ bootstrap scripts.
 
 The complete list of commands that run without a container runtime — grouped by
 what they do need (nothing at all, SSH + rsync, `cloudflared`, network) — is in
-[Runs Without Docker](/reference/docker-free).
+[Runs Without Docker](Docker-free).
 
 ## 🐳 Docker Images
 
@@ -203,7 +203,7 @@ Installs from npm, Homebrew, or Docker record their install source
 defers to the owning package manager instead of overwriting the binary.
 
 For CI pipelines, use the `ddtcorex/setup-govard` GitHub Action
-(see [CI Integration](/workflows/ci-integration)).
+(see [CI Integration](Ci-integration)).
 
 ---
 
@@ -247,4 +247,4 @@ aborts. There is no bypass flag for this check by design.
 
 ---
 
-**[← Home](/)** | **[Getting Started →](Getting-Started)**
+**[← Home](Home)** | **[Getting Started →](Getting-Started)**

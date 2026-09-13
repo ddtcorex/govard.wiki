@@ -165,6 +165,6 @@ govard audit run --checks lint
 
 - [Installation](Installation#runs-without-docker) — installing
   and running the CLI without Docker.
-- [Audit](/workflows/audit) — the `integrity` check and the container-backed
+- [Audit](Audit) — the `integrity` check and the container-backed
   lint path.
 - [CLI Commands](CLI-Commands) — the full command reference.
