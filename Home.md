@@ -13,6 +13,7 @@ Professional-grade local development orchestrator engineered in Go — replaces 
 - **First-Class Deployment** — Framework recipe, atomic symlink swap or in-place publish, verification, rollback, a local sandbox rehearsal, and a toolchain-free CI deploy job
 - **Database Tools** — Dump, import, query, live monitoring, and privacy filters
 - **CLI + Desktop Parity** — Same core engine in both CLI and Wails Desktop app
+- **Code Audit & Profiler**: phpcs + phpstan lint, pub/media webshell guard, diff-scoped PR runs, and Magento profiler capture
 
 ## Getting Started
 
