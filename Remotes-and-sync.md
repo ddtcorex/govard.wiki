@@ -43,6 +43,16 @@ govard remote test staging       # Validate SSH + rsync, measure latency, classi
 
 `remote test` identifies failure types: `network`, `auth`, `permission`, `host_key`, `dependency`.
 
+Setting up key authentication is always something you ask for: the explicit way
+is `govard remote copy-id <remote>`. The one other place govard offers to copy a
+key is `govard remote test`, whose whole job is diagnosing an auth failure — and
+that offer now answers **No** unless you say yes, so a single Enter copies
+nothing. A read or a sync against a remote you have not keyed never writes to
+that remote's `authorized_keys` as a side effect. On a **write-protected**
+remote (`--protected`, or an environment govard recognises as production) the
+offer is refused outright, and the remote is not even contacted to ask — set the
+key up explicitly when you mean to.
+
 ### Exec and Audit
 
 ```bash
@@ -62,7 +72,7 @@ govard remote audit stats --lines 200
 
 | Protection | Behavior |
 | :--- | :--- |
-| **Production write protection** | `prod` remotes are write-protected by default |
+| **Production write protection** | `prod` remotes are write-protected by default: protection covers **writes**, and reads from a protected remote are allowed |
 | **Capability enforcement** | Each operation checks `files`, `media`, `db`, `deploy` scopes |
 | **Strict host-key** | Opt-in per remote, not enforced by default |
 | **1Password integration** | Remote fields support `op://...` secret references |
@@ -190,7 +200,7 @@ To download everything, use `--media all`. To sync only CSS/JS/Fonts, use `--med
 ### Protected Destinations
 
 > [WARNING] WARNING
-> `--delete` combined with `--db` surfaces policy warnings. Production remotes are write-protected by default and will block destructive writes.
+> `--delete` combined with `--db` surfaces policy warnings. Production remotes are write-protected by default and will block destructive writes. Protection covers **writes**, not reads: `db info` or `db top` from a protected remote are still allowed (`db dump` stays allowed too — it only creates a new archive file on the remote), and only a write into it — `db import` without `--stream-db`, which reads the remote's dump and writes **your local** database instead, `db query`, `db connect`, `snapshot push` — is refused.
 
 ### Integration with `bootstrap`
 
