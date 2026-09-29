@@ -170,6 +170,19 @@ Each of these selects its mode automatically from the current directory —
 example `--mode project` fails outside a project root instead of silently
 reclassifying).
 
+`--path <dir>` resolves the target from `<dir>` instead of the current working
+directory, on `audit run` and `audit diff` alike, so one invocation can audit a
+directory it does not run in — a checklist row auditing a module below the
+project root, for example. A relative path resolves against the current working
+directory, and `<dir>` must exist: resolution fails when it does not, and the
+mode classification is applied to `<dir>` exactly as it would be to the working
+directory.
+
+```bash
+# force a module target while running from the project root
+govard audit run --mode module_in_project --path app/code/Acme/Catalog
+```
+
 #### PHP versions
 
 The lint image provides `7.4`, `8.0`, `8.1`, `8.2`, `8.3`, `8.4`, and `8.5`.
@@ -506,7 +519,7 @@ govard status
 
 ### `govard verify`
 
-Run the 5-phase executable QA harness (replaces manual tick). Registry is the single source of truth — 60 static items across P1 7 · P2 14 · P3 15 · P4 16 · P5 8, plus the items each framework declares for itself. 10 static items carry `When isMagento2` and are filtered out for Laravel/Symfony/WordPress, which get their dev loop back from the framework-declared items instead (below).
+Run the 5-phase executable QA harness (replaces manual tick). Registry is the single source of truth — 60 static items across P1 7 · P2 14 · P3 15 · P4 16 · P5 8, plus the items each framework declares for itself. 10 static items carry `When isMagento2` and are reported as `skipped` rows (not dropped) on Laravel/Symfony/WordPress, which get their dev loop back from the framework-declared items instead (below).
 
 ```bash
 govard verify --plan --json                 # dry-run all phases, machine JSON
@@ -515,17 +528,30 @@ govard verify --phase 5 --allow-destructive --json # destructive after snapshot
 govard verify --project /path/to/project --json
 ```
 
-Flags: `--phase 0..5`, `--json`, `--plan`, `--allow-destructive` (`--yes` alias), `--allow-xdebug`, `--lint-jobs 4`, `--timeout auto|0|<dur>`, `--checks`, `--base`, `--remote`, `--project`. Only `--base`, `--allow-xdebug` and `--allow-destructive` change what runs: `--checks`, `--lint-jobs` and `--timeout` are accepted but ignored, and the audit items hardcode their own values (see issue #472).
+Flags: `--phase 0..5`, `--json`, `--plan`, `--allow-destructive` (`--yes` alias), `--allow-remote-write`, `--allow-xdebug`, `--lint-jobs 4`, `--timeout auto|0|<dur>`, `--checks`, `--base`, `--remote`, `--project`. `--base`, `--remote`, `--allow-xdebug`, `--allow-destructive` and `--allow-remote-write` change which commands run. `--checks lint,profiler` narrows the run to the items that exercise one of those checks: an item that declares no check is not check-specific and always runs, and an item the selection leaves out stays in the report as a `skipped` row naming the selection. Only the names `audit run --checks` accepts are valid — `lint`, `profiler`, `integrity` — so `--checks lints` is a usage error (exit 2) rather than an ignored flag that selects nothing and still reports `passed`. `--lint-jobs N` and `--timeout <value>` are threaded into the argv of the items that run the lint check — `P3-10`, `P3-11`, `P3-13`, `P3-14` and `P5-04` — and every one of those items also records the resolved argv in its evidence excerpt. `P3-12` runs the profiler, so it takes neither flag. An empty `--checks` value is unset rather than a selection: `verify --checks ""` runs everything, while `audit run --checks ""` means `lint`. At their flag defaults (`4`, `auto`) verify treats them as unset: `--lint-jobs` is not forwarded, so `audit run` keeps its own `engine.AuditRunJobs()` worker count rather than verify's 4 overriding a host's auto-tuning — which makes `--lint-jobs 4` the one request that cannot be expressed, and a value below 1 is treated as unset too instead of being forwarded for the child to reject — and `--timeout` falls back to the item's own value: `auto` for the phase-3 lint items, `0` (no deadline) for the phase-5 `--no-lint-result-cache` re-lint. A worker count above what the project's framework can honour is the child's call: `audit run` rejects it, so the item goes red with the child's own message rather than the flag being silently ignored.
 
 Framework items: a framework declares its own checklist entries in its own package — `VerifyToolItems` on the framework definition names an id, a phase, a title and one `govard tool <binary> <args>` invocation — and `RegistryFor` composes them with the static registry, so `internal/verify` names no framework. Magento 2 declares `P5-MAG-01` (`setup:db:status` after restore, the read-only detector `P5-07` lacks); Laravel `P3-LAR-01..03` + `P5-LAR-01`; Symfony `P3-SYM-01..03` + `P5-SYM-01`; WordPress `P3-WP-01..03` + `P5-WP-01`. Only commands the framework skeleton guarantees are declared, so an item is never permanently red for a missing optional bundle or plugin.
 
-Remote items: `P4-13`..`P4-16` cover the read-only half of the remote surface — `deploy plan`, `deploy status`, `deploy releases` and `remote list` — which is safe to run against a production remote, the case that matters because `{{REMOTE}}` defaults to the literal `staging`. The writing halves stay out of the checklist on purpose: `deploy check` creates the deploy path on the target, `deploy unlock`/`deploy rollback` mutate its lock and release state, `db`/`snapshot`/`open -e` can bypass write protection or copy a key into `authorized_keys`, and `tunnel stop` kills every `cloudflared` on the host.
+Remote items: every item that names a remote — `P2-04`..`P2-08`, `P4-01`, `P4-03`..`P4-07` and `P4-13`..`P4-15` — takes it from `--remote` and nothing else. A run without `--remote` skips those rows with `no --remote named: this item contacts a remote` instead of guessing, so the checklist never opens a session to whatever the project happens to call `staging`/`stage`/`stg`; `P4-16` (`remote list`) names no remote and keeps running. `P4-13`..`P4-16` cover the read-only half of the remote surface — `deploy plan`, `deploy status`, `deploy releases` and `remote list` — which is safe to run against a production remote. The writing halves stay out of the checklist on purpose: `deploy check` creates the deploy path on the target, `deploy unlock`/`deploy rollback` mutate its lock and release state, `db`/`snapshot`/`open -e` can bypass write protection or copy a key into `authorized_keys`, and `tunnel stop` kills every `cloudflared` on the host.
 
-Gates: Phase 5 requires a snapshot **of this project** — a real (non-`--plan`) phase-4 run for the same project whose `P4-08` exited `0` and whose recorded snapshot is still usable on disk — AND `--allow-destructive`. Without it → `need snapshot create (P4-08) first`; without the flag → `need --allow-destructive for phase 5`. A `--plan` run satisfies neither gate and touches nothing. `P4-08` records the snapshot name it created and `P5-05` restores exactly that name, so the restore cannot pick up a different snapshot created in between. Remote writes are `READ-ONLY` (`--plan` only); `LOCAL-WRITE` after snapshot.
+Probe items: `P2-13` and `P4-11` dial the project's own site, so a project with no configured `domain` cannot be probed at all — they skip with `no configured domain` rather than guess `localhost` and report on some other environment. `P2-13` prefers `https://<domain>/` and falls back to plain HTTP only when the TLS layer itself is unusable (an untrusted local CA, or a port that answers in clear text), and its evidence names the scheme it used; `P4-11` wants a search-health payload with a real `status`, so an answer with no body is a failure, not a green.
 
-Exit codes: `0` every item passed; `1` any item failed **or** a phase gate blocked the run (the message names which). `2`/`3`/`4` keep their global meanings (usage / capability / config) — a failing checklist is an execution failure, never a usage error. Scripts should branch on this code and read per-item detail from `--json`.
+Gates: Phase 5 requires a snapshot **of this project** — a real (non-`--plan`) phase-4 run for the same project whose `P4-08` exited `0` and whose recorded snapshot is still usable on disk — AND `--allow-destructive`. Without it → `need snapshot create (P4-08) first`; without the flag → `need --allow-destructive for phase 5`. A `--plan` run satisfies neither gate and touches nothing. `P4-08` records the snapshot name it created and `P5-05` restores exactly that name, so the restore cannot pick up a different snapshot created in between. A row marked `skipped` never satisfies the gate: it records that `P4-08` exists, not that it ran.
 
-Outputs: `<govard home>/verify-runs/<project-id>/<ISO>-phaseN.json`, where `project-id` is a hash of the canonical project path, with `{govard_version, project_sha, project_id, phase, mode, status, items:[{id, command, duration_ms, exit_code, retries, evidence_excerpt, json_valid, artifacts}]}`. `mode` is `run` or `plan`; `status` is `passed` or `failed`; `artifacts` names what an item produced (the snapshot `P4-08` created, which `P5-05` restores). Legacy `~/.govard/checklist-runs/` is migrated on first run; artifacts written before project scoping (flat in the `verify-runs/` root) carry no project identity and never satisfy the gate. `phase 0/all --json` emits a single JSON with `phase: "all"`, a recomputed `status` and combined `items`.
+Guard: every static item carries one of four labels (`Item.Guard`), and the runner acts on them — the label is the rule, not a comment.
+
+| Guard | What the argv claims | Runner action | Items |
+| :--- | :--- | :--- | :--- |
+| `""` | local work, no remote, nothing irreversible | run | **42** |
+| `READ-ONLY-REMOTE` | names a remote, writes nothing there | run when `--remote` names one; in a run without it the item keeps its row as a skip and does not probe a guessed remote (`--plan` still stubs it, and `P4-16` names no remote so it always runs). No guard-level gate — `--plan` already replaces every item with a stub, so blocking these there would delete their coverage instead of protecting anything | **13** |
+| `DESTRUCTIVE-LOCAL` | irreversible local destruction | phase 5 only, on top of the snapshot gate and `--allow-destructive` | **3** |
+| `REMOTE-WRITE` | writes through a remote | **skip** unless `--allow-remote-write` is passed | **2**: `P2-05`, `P2-08` |
+
+The two `REMOTE-WRITE` items are the `bootstrap … --no-noise` runs. Their skip reason names the manual command, with `<remote>` standing for the remote you must name with `--remote`, and `--allow-remote-write` is not a promise they can pass here: verify's children have no tty, so `bootstrap` cannot complete its confirmation. The flag exists for a remote-writing item that can run unattended.
+
+Exit codes: `0` every item passed or was skipped; `1` any item failed **or** a phase gate blocked the run (the message names which). `2`/`3`/`4` keep their global meanings (usage / capability / config) — a failing checklist is an execution failure, never a usage error. Scripts should branch on this code and read per-item detail from `--json`.
+
+Outputs: `<govard home>/verify-runs/<project-id>/<ISO>-phaseN.json`, where `project-id` is a hash of the canonical project path, with `{govard_version, project_sha, project_id, phase, mode, status, items:[{id, command, duration_ms, exit_code, retries, evidence_excerpt, json_valid, artifacts, skipped, skip_reason}]}`. `mode` is `run` or `plan`; `status` is `passed` or `failed`; `artifacts` names what an item produced (the snapshot `P4-08` created, which `P5-05` restores). `skipped` marks an item that exists but did not apply in this run — a framework-gated item, for example — and `skip_reason` says why; the human table prints `SKIP` for it, it is counted in neither the passed nor the failed tally, and it never makes a phase red or changes the exit code, so a phase of nothing but skips stays `passed` and exits `0`. Legacy `~/.govard/checklist-runs/` is migrated on first run; artifacts written before project scoping (flat in the `verify-runs/` root) carry no project identity and never satisfy the gate. `phase 0/all --json` emits a single JSON with `phase: "all"`, a recomputed `status` and combined `items`.
 
 `GOVARD_VERIFY_BIN` pins the binary the checklist items execute. Unset, the invoked executable runs them, and `PATH` is only the last resort. To validate a source build, run that build directly and set this variable if the build is not the one the shell would find — otherwise a bare `govard` on `PATH` may be an older install and the checklist will report on it, not on your build.
 
