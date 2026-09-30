@@ -854,8 +854,12 @@ An output directory that is not empty is refused, so a stale file from an
 earlier build cannot ship: pass `--force` to replace its contents.
 
 `govard deploy build` flags: `--remote`, `--output` (required), `--branch`,
-`--revision`, `--tag`, `--force`, `--command-timeout`, `--json`. It needs no
-capability at all: `none`.
+`--revision`, `--tag`, `--force`, `--command-timeout`, `--json`, `--runner`
+(`host`, the default, or `container`). It needs no capability at all: `none`.
+`--runner container` is the one flag that demands anything — the project's own
+app container, exit `3` without it — and it also requires `--output` to sit
+inside the project root, so the container can reach the artifact it builds; an
+output anywhere else is refused before Docker is even looked for.
 
 **Settings and credentials.** `deploy.settings` is validated against the recipe
 before anything runs: an unknown key, or a value with the wrong shape, exits 4 with
@@ -1217,6 +1221,14 @@ govard config profile --json      # Output profile as JSON
 govard config profile apply       # Apply recommended profile to .govard.yml
 govard config auto                # Magento 2: inject settings into env.php
 ```
+
+`config auto` runs Magento's config-repair step (`app:config:import`, falling back
+to `setup:upgrade` when the import was not enough) once a command reports it needs
+one. When that step leaves `app/etc/config.php` holding the same lines in a
+different order, Govard writes the original bytes back so the tracked file stays
+clean. A genuine module change is left alone, and a restore it cannot write — a
+read-only checkout, or a config.php the container owns — is reported as a warning,
+not as a failed Magento command.
 
 `config get` reads the `deploy:` block as well as the project and stack keys:
 `deploy.keep_releases` (the effective count), `deploy.command_timeout`,
