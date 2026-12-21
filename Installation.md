@@ -28,7 +28,7 @@ wget -qO- https://raw.githubusercontent.com/ddtcorex/govard/master/install.sh | 
 # Install to ~/.local/bin (no sudo required)
 curl -fsSL https://raw.githubusercontent.com/ddtcorex/govard/master/install.sh | bash -s -- --local
 
-# Build from source (auto-installs Go 1.27.4 if needed)
+# Build from source (auto-installs Go 1.27.5 if needed)
 curl -fsSL https://raw.githubusercontent.com/ddtcorex/govard/master/install.sh | bash -s -- --source
 
 # Install CLI only (required on Ubuntu 20.04)
@@ -81,7 +81,7 @@ Ensure you have the following installed:
 
 | Tool | Required Version |
 | :--- | :--- |
-| Go | `1.27.4+` |
+| Go | `1.27.5+` |
 | Node.js | `20+` |
 | pnpm | 11.x (desktop frontend only) |
 | golangci-lint | v2.15+ |
@@ -98,7 +98,7 @@ cd govard
 
 ### Local Developer Setup
 
-1. **Install Go 1.27.4+** from [go.dev](https://go.dev/dl/)
+1. **Install Go 1.27.5+** from [go.dev](https://go.dev/dl/)
 
 2. **Enable pnpm** via Corepack:
    ```bash
